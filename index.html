@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REDARK - RDK Staking</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--rdk-dark:#0a0e1a;--rdk-panel:#111827;--rdk-border:rgba(99,179,237,0.15);--rdk-accent:#63b3ed;--rdk-accent2:#9f7aea;--rdk-text:#e2e8f0;--rdk-muted:#718096;--rdk-green:#48bb78;--rdk-gold:#ecc94b}
+body{background:var(--rdk-dark);color:var(--rdk-text);font-family:'Syne',sans-serif;min-height:100vh}
+.page{max-width:900px;margin:0 auto;padding:0 1rem 3rem}
+nav{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 0;border-bottom:0.5px solid var(--rdk-border);margin-bottom:2rem}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#63b3ed,#9f7aea);display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:#fff}
+.logo-name{font-size:18px;font-weight:800;letter-spacing:0.05em}
+.logo-name span{color:var(--rdk-accent)}
+.nav-links{display:flex;gap:1.5rem;align-items:center}
+.nav-link{font-size:13px;color:var(--rdk-muted);text-decoration:none;cursor:pointer}
+.nav-link.active{color:var(--rdk-accent)}
+.connect-btn{background:transparent;border:0.5px solid var(--rdk-accent);color:var(--rdk-accent);padding:8px 18px;border-radius:8px;font-family:'Syne',sans-serif;font-size:13px;font-weight:500;cursor:pointer}
+.connect-btn.connected{border-color:var(--rdk-green);color:var(--rdk-green)}
+.hero{text-align:center;padding:2rem 0 2.5rem}
+.hero-title{font-size:13px;letter-spacing:0.15em;color:var(--rdk-muted);text-transform:uppercase;margin-bottom:0.5rem}
+.hero-apy{font-size:56px;font-weight:800;line-height:1;color:var(--rdk-accent);font-family:'Space Mono',monospace}
+.hero-apy span{font-size:24px;color:var(--rdk-muted)}
+.hero-sub{font-size:14px;color:var(--rdk-muted);margin-top:0.5rem}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:2rem}
+.stat-card{background:var(--rdk-panel);border:0.5px solid var(--rdk-border);border-radius:12px;padding:1rem 1.25rem}
+.stat-label{font-size:12px;color:var(--rdk-muted);margin-bottom:6px;letter-spacing:0.05em}
+.stat-value{font-size:22px;font-weight:700;font-family:'Space Mono',monospace}
+.stat-value.blue{color:var(--rdk-accent)}.stat-value.purple{color:var(--rdk-accent2)}.stat-value.gold{color:var(--rdk-gold)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:2rem}
+.panel{background:var(--rdk-panel);border:0.5px solid var(--rdk-border);border-radius:12px;padding:1.5rem}
+.panel-title{font-size:14px;font-weight:700;letter-spacing:0.05em;margin-bottom:1.25rem}
+.tab-row{display:flex;gap:4px;margin-bottom:1.25rem}
+.tab{flex:1;padding:8px;text-align:center;font-size:13px;font-weight:500;border:0.5px solid var(--rdk-border);border-radius:8px;cursor:pointer;color:var(--rdk-muted)}
+.tab.active{background:rgba(99,179,237,0.12);border-color:var(--rdk-accent);color:var(--rdk-accent)}
+.input-label{font-size:12px;color:var(--rdk-muted);margin-bottom:6px}
+.input-wrap{position:relative;margin-bottom:1rem}
+.amount-input{width:100%;background:rgba(255,255,255,0.04);border:0.5px solid var(--rdk-border);border-radius:8px;padding:10px 60px 10px 14px;color:var(--rdk-text);font-family:'Space Mono',monospace;font-size:15px;outline:none}
+.input-denom{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;color:var(--rdk-accent)}
+.reward-preview{background:rgba(72,187,120,0.08);border:0.5px solid rgba(72,187,120,0.2);border-radius:8px;padding:10px 14px;margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center}
+.reward-label{font-size:12px;color:var(--rdk-muted)}
+.reward-value{font-size:14px;font-weight:700;color:var(--rdk-green);font-family:'Space Mono',monospace}
+.action-btn{width:100%;padding:12px;border-radius:8px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;border:none}
+.stake-btn{background:var(--rdk-accent);color:#0a0e1a}
+.unstake-btn{background:transparent;border:0.5px solid #fc8181;color:#fc8181}
+.position-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--rdk-border)}
+.position-row:last-child{border-bottom:none}
+.pos-label{font-size:13px;color:var(--rdk-muted)}
+.pos-value{font-size:13px;font-weight:500;font-family:'Space Mono',monospace}
+.validator-row{display:flex;align-items:center;gap:12px;padding:12px;background:rgba(255,255,255,0.02);border:0.5px solid var(--rdk-border);border-radius:10px;cursor:pointer;margin-bottom:8px}
+.validator-row.selected{border-color:var(--rdk-accent);background:rgba(99,179,237,0.08)}
+.val-rank{font-size:11px;font-family:'Space Mono',monospace;color:var(--rdk-muted);width:20px}
+.val-dot{width:8px;height:8px;border-radius:50%;background:var(--rdk-green);flex-shrink:0}
+.val-name{font-size:13px;font-weight:500;flex:1}
+.val-commission{font-size:12px;color:var(--rdk-muted);font-family:'Space Mono',monospace}
+.val-vp{font-size:12px;color:var(--rdk-accent2);font-family:'Space Mono',monospace;width:60px;text-align:right}
+.sns-row{display:flex;gap:10px;flex-wrap:wrap}
+.sns-btn{display:flex;align-items:center;gap:8px;padding:8px 16px;background:rgba(255,255,255,0.04);border:0.5px solid var(--rdk-border);border-radius:8px;color:var(--rdk-text);font-size:13px;cursor:pointer;text-decoration:none}
+.section-title{font-size:14px;font-weight:700;letter-spacing:0.05em;margin-bottom:1rem}
+.wallet-info{display:none;font-size:12px;color:var(--rdk-muted);margin-top:4px;font-family:'Space Mono',monospace}
+.wallet-info.show{display:block}
+</style>
+</head>
+<body>
+<div class="page">
+  <nav>
+    <div class="logo">
+      <div class="logo-mark">RDK</div>
+      <div class="logo-name">RE<span>DARK</span></div>
+    </div>
+    <div class="nav-links">
+      <span class="nav-link active">Stake</span>
+      <span class="nav-link">Governance</span>
+      <span class="nav-link">Explorer</span>
+    </div>
+    <div>
+      <button class="connect-btn" id="connectBtn" onclick="toggleWallet()">Keplrに接続</button>
+      <div class="wallet-info" id="walletInfo">cosmos1jhh...lhm</div>
+    </div>
+  </nav>
+  <div class="hero">
+    <div class="hero-title">現在の年間利回り</div>
+    <div class="hero-apy">18.4<span>%</span></div>
+    <div class="hero-sub">RDKをステーキングして報酬を獲得しよう</div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">総供給量</div><div class="stat-value blue">400,000,000</div><div style="font-size:11px;color:var(--rdk-muted);margin-top:4px">RDK</div></div>
+    <div class="stat-card"><div class="stat-label">ステーキング済み</div><div class="stat-value purple" id="stakedTotal">124,500,000</div><div style="font-size:11px;color:var(--rdk-muted);margin-top:4px">RDK (31.1%)</div></div>
+    <div class="stat-card"><div class="stat-label">バリデーター数</div><div class="stat-value gold">3</div><div style="font-size:11px;color:var(--rdk-muted);margin-top:4px">アクティブ</div></div>
+  </div>
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-title">ステーキング</div>
+      <div class="tab-row">
+        <div class="tab active" id="stakeTab" onclick="switchTab('stake')">ステーク</div>
+        <div class="tab" id="unstakeTab" onclick="switchTab('unstake')">アンステーク</div>
+      </div>
+      <div class="input-label">金額</div>
+      <div class="input-wrap">
+        <input class="amount-input" type="number" id="amountInput" placeholder="0" value="1000" oninput="updateReward()">
+        <span class="input-denom">RDK</span>
+      </div>
+      <div class="reward-preview">
+        <div><div class="reward-label">1年間で獲得できる枚数</div><div style="font-size:11px;color:var(--rdk-muted);margin-top:2px">APY 18.4%</div></div>
+        <div class="reward-value" id="rewardPreview">+184 RDK</div>
+      </div>
+      <button class="action-btn stake-btn" id="actionBtn" onclick="doAction()">ステーク</button>
+    </div>
+    <div class="panel">
+      <div class="panel-title">マイポジション</div>
+      <div class="position-row"><span class="pos-label">ステーキング中</span><span class="pos-value" id="myStaked">0 RDK</span></div>
+      <div class="position-row"><span class="pos-label">獲得報酬</span><span class="pos-value" style="color:var(--rdk-green)" id="myRewards">0 RDK</span></div>
+      <div class="position-row"><span class="pos-label">アンボンディング期間</span><span class="pos-value">21日</span></div>
+      <div class="position-row"><span class="pos-label">最終クレーム</span><span class="pos-value" id="lastClaim">—</span></div>
+      <div style="margin-top:1rem"><button class="action-btn" style="background:rgba(72,187,120,0.12);border:0.5px solid var(--rdk-green);color:var(--rdk-green);font-family:'Syne',sans-serif;font-size:13px;font-weight:700;padding:10px;border-radius:8px;width:100%;cursor:pointer" onclick="claimRewards()">報酬をクレーム</button></div>
+    </div>
+  </div>
+  <div class="panel" style="margin-bottom:2rem">
+    <div class="section-title">バリデーター一覧</div>
+    <div class="validator-row selected" onclick="selectValidator(this)"><span class="val-rank">1</span><span class="val-dot"></span><span class="val-name">alice</span><span class="val-commission">5.00%</span><span class="val-vp">40.0%</span></div>
+    <div class="validator-row" onclick="selectValidator(this)"><span class="val-rank">2</span><span class="val-dot"></span><span class="val-name">validator1</span><span class="val-commission">5.00%</span><span class="val-vp">20.0%</span></div>
+    <div class="validator-row" onclick="selectValidator(this)"><span class="val-rank">3</span><span class="val-dot"></span><span class="val-name">validator2</span><span class="val-commission">5.00%</span><span class="val-vp">40.0%</span></div>
+  </div>
+  <div class="panel">
+    <div class="section-title">コミュニティ</div>
+    <div class="sns-row">
+      <a class="sns-btn" href="#">𝕏 Twitter / X</a>
+      <a class="sns-btn" href="#">Discord</a>
+      <a class="sns-btn" href="#">✈ Telegram</a>
+      <a class="sns-btn" href="#">⌥ GitHub</a>
+      <a class="sns-btn" href="#">◈ Docs</a>
+    </div>
+  </div>
+</div>
+<script>
+let isConnected=false,myStakedAmount=0,myRewardsAmount=0,currentTab='stake',rewardInterval;
+function toggleWallet(){isConnected=!isConnected;const b=document.getElementById('connectBtn'),i=document.getElementById('walletInfo');if(isConnected){b.textContent='接続済み';b.classList.add('connected');i.classList.add('show');startRewardAccrual()}else{b.textContent='Keplrに接続';b.classList.remove('connected');i.classList.remove('show');clearInterval(rewardInterval)}}
+function updateReward(){const a=parseFloat(document.getElementById('amountInput').value)||0;document.getElementById('rewardPreview').textContent='+'+Math.round(a*0.184).toLocaleString()+' RDK'}
+function switchTab(t){currentTab=t;document.getElementById('stakeTab').classList.toggle('active',t==='stake');document.getElementById('unstakeTab').classList.toggle('active',t==='unstake');const b=document.getElementById('actionBtn');if(t==='stake'){b.textContent='ステーク';b.className='action-btn stake-btn'}else{b.textContent='アンステーク';b.className='action-btn unstake-btn'}}
+function doAction(){if(!isConnected){toggleWallet();return}const a=parseFloat(document.getElementById('amountInput').value)||0;if(a<=0)return;if(currentTab==='stake'){myStakedAmount+=a}else{myStakedAmount=Math.max(0,myStakedAmount-a)}document.getElementById('myStaked').textContent=myStakedAmount.toLocaleString()+' RDK';document.getElementById('amountInput').value='';updateReward()}
+function claimRewards(){if(!isConnected){toggleWallet();return}document.getElementById('lastClaim').textContent=new Date().toLocaleDateString('ja-JP');myRewardsAmount=0;document.getElementById('myRewards').textContent='0 RDK'}
+function startRewardAccrual(){rewardInterval=setInterval(()=>{if(myStakedAmount>0){myRewardsAmount+=myStakedAmount*0.184/(365*24*1800);document.getElementById('myRewards').textContent=myRewardsAmount.toFixed(4)+' RDK'}},2000)}
+function selectValidator(el){document.querySelectorAll('.validator-row').forEach(r=>r.classList.remove('selected'));el.classList.add('selected')}
+updateReward();
+</script>
+</body>
+</html>
